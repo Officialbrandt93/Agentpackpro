@@ -26,6 +26,8 @@ module.exports = async (req, res) => {
     const has = k => bought.some(d => d.startsWith(NAMES[k]));
     const out = { ok: true, paid: true, plan: has('complete') ? 'complete' : has('starter') ? 'starter' : null, extras: {} };
     for (const k of Object.keys(LINKS)) if (has(k)) out.extras[k] = LINKS[k];
+    // ad codes saved by Utmify at checkout, reused so the next purchase keeps the same campaign
+    if (/^[A-Za-z0-9_-]{1,200}$/.test(o.client_reference_id || '')) out.ref = o.client_reference_id;
     return res.status(200).json(out);
   } catch (e) {
     console.error('order', e.name);
